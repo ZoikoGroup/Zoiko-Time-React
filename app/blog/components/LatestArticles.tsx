@@ -1,64 +1,27 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { getAllPosts, postHref } from "../posts";
 import { useState } from "react";
 
-const articles = [
-  {
-    category: "Workforce Assurance",
-    title:
-      "Time Tracking vs. Workforce Assurance: What Enterprise Buyers Need to Know",
-    description:
-      "The difference between recording hours and building defensible workforce intelligence — and why it matters for payroll, billing, and compliance teams.",
-    image: "/LatestArticles/workforce.png",
-    read: "6 min read",
-  },
-  {
-    category: "Professional Services",
-    title:
-      "How Professional Services Firms Can Improve Billable Time Confidence",
-    description:
-      "A practical guide to reducing write-offs, improving utilization visibility, and building stronger client billing evidence.",
-    image: "/LatestArticles/services.png",
-    read: "7 min read",
-  },
-  {
-    category: "Responsible AI",
-    title:
-      "Responsible AI Principles for Workforce Intelligence Platforms",
-    description:
-      "How AI should support—not replace—accountable human decision-making in workforce oversight.",
-    image: "/LatestArticles/ai.png",
-    read: "5 min read",
-  },
-  {
-    category: "HR Teams",
-    title:
-      "What HR Teams Should Know Before Deploying Workforce Analytics",
-    description:
-      "Key governance, transparency, and worker-rights considerations for HR leaders evaluating workforce intelligence tools.",
-    image: "/LatestArticles/hr.png",
-    read: "8 min read",
-  },
-  {
-    category: "Worker Transparency",
-    title:
-      "A Practical Guide to Screenshots, Redaction, and Worker Transparency",
-    description:
-      "How to configure screenshot controls responsibly, communicate them clearly, and maintain worker trust.",
-    image: "/LatestArticles/transparency.png",
-    read: "6 min read",
-  },
-  {
-    category: "Audit Evidence",
-    title:
-      "Why Audit-Ready Workforce Evidence Matters for Distributed Teams",
-    description:
-      "Building workforce records that support payroll review, billing disputes, HR investigations, and compliance needs.",
-    image: "/LatestArticles/audit.png",
-    read: "7 min read",
-  },
-];
+type Article = {
+  category: string;
+  title: string;
+  description: string;
+  image: string;
+  read: string;
+  href?: string;
+};
+
+const articles: Article[] = getAllPosts().map((p) => ({
+  category: p.category,
+  title: p.title,
+  description: p.excerpt,
+  image: p.image,
+  read: p.readTime,
+  href: p.published ? postHref(p.slug) : undefined,
+}));
 
 export default function LatestArticles() {
   const [showAll, setShowAll] = useState(false);
@@ -95,7 +58,7 @@ export default function LatestArticles() {
           {visibleArticles.map((article) => (
             <article
               key={article.title}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500/40"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500/40"
             >
               {/* Image */}
               <div className="relative h-52 w-full overflow-hidden sm:h-56">
@@ -115,7 +78,16 @@ export default function LatestArticles() {
                 </p>
 
                 <h3 className="mt-3 text-base font-semibold leading-6 text-slate-900 sm:text-lg dark:text-white">
-                  {article.title}
+                  {article.href ? (
+                    <Link
+                      href={article.href}
+                      className="after:absolute after:inset-0 hover:text-teal-600"
+                    >
+                      {article.title}
+                    </Link>
+                  ) : (
+                    article.title
+                  )}
                 </h3>
 
                 <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400">
@@ -132,9 +104,9 @@ export default function LatestArticles() {
           ))}
         </div>
 
-        {/* Load More Button */}
-        {!showAll && (
-          <div className="mt-12 flex justify-center sm:mt-16">
+        {/* Load More / Archive */}
+        <div className="mt-12 flex flex-col items-center justify-center gap-3 sm:mt-16 sm:flex-row">
+          {!showAll && (
             <button
               type="button"
               onClick={() => setShowAll(true)}
@@ -142,8 +114,14 @@ export default function LatestArticles() {
             >
               Load More Articles
             </button>
-          </div>
-        )}
+          )}
+          <Link
+            href="/blog/archive/"
+            className="rounded-lg bg-teal-600 px-6 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-teal-700 sm:px-8"
+          >
+            View All Articles
+          </Link>
+        </div>
       </div>
     </section>
   );
