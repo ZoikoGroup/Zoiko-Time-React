@@ -18,6 +18,9 @@ import GetStarted from './components/GetStarted'
 export const metadata: Metadata = {
   title: "Audit & HR Compliance Services | ZoikoTime",
   description: "Strengthen your business with Zoiko Time audit & HR compliance services designed for better HR control, compliance, and operational efficiency.",
+  alternates: {
+    canonical: "https://zoikotime.com/audit-and-hr-enablement/",
+  },
 };
 
 export default function page() {

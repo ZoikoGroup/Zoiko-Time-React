@@ -30,6 +30,9 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Compliance Assurance & Control Evidence | ZoikoTime",
   description: "Discover ZoikoTime compliance assurance with control mappings, assessment artifacts, findings, remediation records, scope, dates, and stated limitations.",
+  alternates: {
+    canonical: "https://zoikotime.com/compliance-assurance/",
+  },
 };
 
 export default function Page() {

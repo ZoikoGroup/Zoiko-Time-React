@@ -6,7 +6,7 @@ const routes = [
   { label: "Human-in-Command", href: "/responsible-ai" },
   { label: "AI Governance", href: "/ai-and-automated-insights-policy" },
   { label: "Ethical Design", href: "/responsible-ai" },
-  { label: "Administrative Controls", href: "/adminstration-policy-controls" },
+  { label: "Administrative Controls", href: "/administration-policy-controls" },
   { label: "Compliance & Assurance", href: "/compliance" },
   { label: "Data Location & Residency", href: "/policy-and-location-context" },
   { label: "Accessibility", href: "/accessibility" },

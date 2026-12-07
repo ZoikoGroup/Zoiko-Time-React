@@ -77,7 +77,7 @@ export default function AdministrationPolicy() {
 
           {/* Learn More */}
           <Link
-            href="/adminstration-policy-controls"
+            href="/administration-policy-controls"
             className="mt-8 text-base font-bold leading-6 text-emerald-500 transition hover:text-emerald-600"
           >
             Learn more →

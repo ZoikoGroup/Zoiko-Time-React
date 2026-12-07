@@ -393,7 +393,7 @@ export default function TrustGovernanceMegaMenu({
             </p>
 
             {/* Button */}
-            <a href="/download-zoiko-time">
+            <a href="/download-zoiko-time/">
             <button
               type="button"
                onClick={onLinkClick}

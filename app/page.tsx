@@ -10,6 +10,9 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "sw
 export const metadata: Metadata = {
   title: "ZoikoTime | AI Time Intelligence Platform",
   description: "ZoikoTime is an AI time intelligence platform that helps enterprises understand work patterns, improve productivity, and support ethical workforce decisions.",
+  alternates: {
+    canonical: "https://zoikotime.com/",
+  },
   verification: {
     google:'si6bbJetdZStlR1U9Oi4UY7fqAK3shQ17DFjKo6ycfc',
 }
