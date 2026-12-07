@@ -15,6 +15,9 @@ import DownloadZoikoTimeCTA from './components/DownloadZoikoTimeCTA'
 export const metadata: Metadata = {
   title: "Download ZoikoTime | Workforce Time Tracking Platform",
   description: "Download ZoikoTime to simplify workforce time tracking, attendance, approvals, and reporting. Get accurate workforce data and better control today.",
+  alternates: {
+    canonical: "https://zoikotime.com/download-zoiko-time/",
+  },
 };
 
 export default function page() {

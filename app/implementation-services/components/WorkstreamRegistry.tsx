@@ -29,7 +29,7 @@ const registryData: RegistryRow[] = [
     boundary: {
       type: 'link',
       linkText: 'Administration & Policy Controls',
-      href: '/adminstration-policy-controls',
+      href: '/administration-policy-controls',
     },
   },
   {

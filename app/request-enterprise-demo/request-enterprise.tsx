@@ -331,13 +331,13 @@ export default function RequestEnterpriseDemoPage() {
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
 
             <Link
-            href="/request-enterprise-demo#enterprise-demo-form"
+            href="/request-enterprise-demo/#enterprise-demo-form"
              className="w-full rounded-[10px] bg-teal-600 px-8 py-3 text-base font-semibold text-white shadow-[0px_6px_16px_0px_rgba(16,162,141,0.28)] hover:bg-teal-700 sm:w-auto">
               Request Enterprise Demo
             </Link>
 
             <Link
-            href="/request-enterprise-demo#enterprise-demo-cover"
+            href="/request-enterprise-demo/#enterprise-demo-cover"
              className="w-full rounded-[10px] border border-gray-300 bg-white px-8 py-3 text-base font-semibold text-slate-800 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 sm:w-auto">
               Explore Enterprise Platform
             </Link>
@@ -552,14 +552,14 @@ export default function RequestEnterpriseDemoPage() {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
-             href="/request-enterprise-demo#enterprise-demo-form"
+             href="/request-enterprise-demo/#enterprise-demo-form"
               
              className="w-full rounded-[10px] bg-teal-600 px-8 py-3 text-base font-semibold text-white shadow-[0px_6px_16px_0px_rgba(16,162,141,0.28)] hover:bg-teal-700 sm:w-auto">
               Request Enterprise Demo
             </Link>
 
             <Link
-             href="/request-enterprise-demo#enterprise-demo-cover"
+             href="/request-enterprise-demo/#enterprise-demo-cover"
              className="w-full rounded-[10px] border border-white/30 bg-white/10 px-8 py-3 text-base font-semibold text-white hover:bg-white/20 sm:w-auto">
               Explore Enterprise Platform
             </Link>

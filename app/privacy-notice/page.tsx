@@ -20,6 +20,9 @@ import ContactZoikoTime from './components/ContactZoikoTime'
 export const metadata: Metadata = {
   title: "ZoikoTime Privacy Notice | Data Protection & Policy",
   description: "ZoikoTime privacy notice explains how we collect, use, and protect your personal data, cookies, and information when using our platform services.",
+  alternates: {
+    canonical: "https://zoikotime.com/privacy-notice/",
+  },
 };
 
 export default function page() {

@@ -56,7 +56,7 @@ const ctas = [
   { label: "Request Controls Review", href: "#request-controls-review" },
   {
     label: "Enterprise Administration & Policy",
-    href: "/adminstration-policy-controls",
+    href: "/administration-policy-controls",
   },
   { label: "Enterprise Support", href: "/enterprise-support" },
 ];

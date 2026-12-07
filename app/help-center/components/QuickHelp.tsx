@@ -23,7 +23,7 @@ const helpCards = [
     description:
       "Workspace setup, departments, workers, permissions, policies, projects, reporting, and launch configuration.",
     link: "View Admin Guide →",
-    href: "/adminstration-policy-controls",
+    href: "/administration-policy-controls",
     image: "/QuikHelp/setup.svg",
   },
   {
