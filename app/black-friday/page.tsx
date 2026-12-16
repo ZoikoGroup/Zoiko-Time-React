@@ -25,9 +25,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Black Friday Sale — 30% Off Annual Plans | ZoikoTime",
+  title: "Time Management Software Offer: Save 30% | ZoikoTime",
   description:
-    "Save 30% on the first year of any eligible ZoikoTime annual plan. Verified time tracking, timesheets, approvals and reporting. Offer ends Cyber Monday, 30 November.",
+    "Get 30% off your first 6 months with ZoikoTime. Explore the offer and discover time management solutions for your business.",
 };
 
 export default function Page() {
