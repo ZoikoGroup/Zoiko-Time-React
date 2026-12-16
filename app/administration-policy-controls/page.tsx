@@ -10,6 +10,9 @@ import TrustNoticeBanner from "./components/TrustNoticeBanner";
 export const metadata: Metadata = {
   title: "Workforce Policy Controls & Administration | ZoikoTime",
   description: "Manage workforce policy controls and administration with ZoikoTime. Configure permissions, approvals, jurisdictions, retention rules & audit trails with ease.",
+  alternates: {
+    canonical: "https://zoikotime.com/administration-policy-controls/",
+  },
 };
 
 export default function Page() {

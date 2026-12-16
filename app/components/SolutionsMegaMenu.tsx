@@ -395,7 +395,7 @@ export default function SolutionsMegaMenu({
             </p>
 
            <Link
-  href="/download-zoiko-time"
+  href="/download-zoiko-time/"
   onClick={onLinkClick}
   className="
     mt-auto

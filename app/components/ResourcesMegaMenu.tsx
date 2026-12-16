@@ -402,7 +402,7 @@ export default function ResourcesMegaMenu({
               administrators, developers,
               workers, and evaluators.
             </p>
-<a href="/download-zoiko-time">
+<a href="/download-zoiko-time/">
       <button
   type="button"
   onClick={onLinkClick}

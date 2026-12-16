@@ -111,7 +111,7 @@ const enterprisePlatformItems = [
   {
     title: "Administration & Policy Controls",
     icon: "administration.png",
-    href: "/adminstration-policy-controls",
+    href: "/administration-policy-controls",
   },
   {
     title: "Identity & Access Management",
@@ -352,7 +352,7 @@ export default function EnterpriseMegaMenu({
             </p>
 
                         {/* Button */}
-                        <a href="/download-zoiko-time">
+                        <a href="/download-zoiko-time/">
             <button
               type="button"
               onClick={onLinkClick}

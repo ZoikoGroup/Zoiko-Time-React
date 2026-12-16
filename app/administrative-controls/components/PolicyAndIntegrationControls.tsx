@@ -69,7 +69,7 @@ const cards: AdminPracticeCardProps[] = [
 const routes = [
   {
     label: "Enterprise Administration & Policy",
-    href: "/adminstration-policy-controls",
+    href: "/administration-policy-controls",
   },
   { label: "Integrations", href: "/enterprise-integrations" },
 ];

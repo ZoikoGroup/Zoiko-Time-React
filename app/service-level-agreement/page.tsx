@@ -15,6 +15,9 @@ import Contact from './components/Contact'
 export const metadata: Metadata = {
   title: "Service Level Agreement (SLA) | ZoikoTime",
   description: "Learn about the ZoikoTime Service Level Agreement, covering uptime targets, support SLAs, incident response rules & service credits for production services.",
+  alternates: {
+    canonical: "https://zoikotime.com/service-level-agreement/",
+  },
 };
 
 export default function page() {

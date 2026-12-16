@@ -980,7 +980,7 @@ export default function Header() {
 
                   {/* Featured Action */}
                   <div className="pt-1">
-                    <Link href="/download-zoiko-time" onClick={closeMobileMenu} className="inline-block font-semibold text-teal-600 dark:text-teal-400 hover:underline">
+                    <Link href="/download-zoiko-time/" onClick={closeMobileMenu} className="inline-block font-semibold text-teal-600 dark:text-teal-400 hover:underline">
                       Download Zoiko Time →
                     </Link>
                   </div>
@@ -1123,7 +1123,7 @@ export default function Header() {
                       <Link href="/enterprise" onClick={closeMobileMenu} className="text-neutral-700 hover:text-sky-900 dark:text-slate-300 dark:hover:text-sky-400">
                         Enterprise Overview
                       </Link>
-                      <Link href="/adminstration-policy-controls" onClick={closeMobileMenu} className="text-neutral-700 hover:text-sky-900 dark:text-slate-300 dark:hover:text-sky-400">
+                      <Link href="/administration-policy-controls" onClick={closeMobileMenu} className="text-neutral-700 hover:text-sky-900 dark:text-slate-300 dark:hover:text-sky-400">
                         Administration & Policy Controls
                       </Link>
                       <Link href="/identity-access-management" onClick={closeMobileMenu} className="text-neutral-700 hover:text-sky-900 dark:text-slate-300 dark:hover:text-sky-400">

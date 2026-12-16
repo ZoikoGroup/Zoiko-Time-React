@@ -30,9 +30,9 @@ export default function Footer() {
   const complianceTags = [
     { label: 'SOC 2 Type II', href: '/soc-2-type-ii', active: true },
     { label: 'ISO 27001', href: '/iso-27001', active: false },
-    { label: 'GDPR', href: '/gdpr', active: false },
-    { label: 'CCPA/CPRA', href: '/ccpa-cpra', active: false },
-    { label: 'Enterprise SLA', href: '/enterprise-sla', active: false },
+    { label: 'GDPR', href: '/compliance-assurance/', active: false },
+    { label: 'CCPA/CPRA', href: '/privacy-notice/', active: false },
+    { label: 'Enterprise SLA', href: '/service-level-agreement/', active: false },
   ];
 
   const footerSections: FooterSection[] = [
