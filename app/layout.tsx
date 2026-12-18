@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import KairosLauncher from "./components/KairosLauncher";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -38,6 +39,9 @@ export default function RootLayout({
 
         {/* FOOTER */}
        <Footer/>
+
+        {/* Public, chat-only Kairos assistant */}
+        <KairosLauncher />
       </body>    
     </html>
   );
