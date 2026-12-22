@@ -19,6 +19,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # ZoikoTime platform that answers the Kairos chat (read at build time).
+          NEXT_PUBLIC_KAIROS_API_URL: https://getzoikotime.com
 
       - name: Deploy via rsync
         uses: burnett01/rsync-deployments@6.0.0
