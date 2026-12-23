@@ -198,7 +198,7 @@ export default function Footer() {
         className="flex items-center shrink-0 justify-center mb-5"
       >
         <Image
-          src="/images/Frame 16.png"
+          src="/images/zoikotime-logo.webp"
           alt="ZoikoTime"
           width={180}
           height={40}
