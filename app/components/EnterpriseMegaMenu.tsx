@@ -177,7 +177,7 @@ export default function EnterpriseMegaMenu({
       className={`
         fixed
         left-1/2
-        top-[95px]
+        top-full
         z-[100]
         w-[calc(100vw-64px)]
         max-w-[1000px]

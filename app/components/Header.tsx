@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { Inter } from "next/font/google";
+import { usePathname } from "next/navigation";
+import { ChevronDown, Globe } from "lucide-react";
 
 import ProductMegaMenu from "./ProductMegaMenu";
 import SolutionsMegaMenu from "./SolutionsMegaMenu";
@@ -11,7 +13,18 @@ import TrustGovernanceMegaMenu from "./TrustGovernanceMegaMenu";
 import ResourcesMegaMenu from "./ResourcesMegaMenu";
 import EnterpriseMegaMenu from "./EnterpriseMegaMenu";
 
+const inter = Inter({ subsets: ["latin"], display: "swap" });
+
+const LOGIN_URL = "https://getzoikotime.com/start";
+const WORKERS_PATH = "/solutions-workers";
+
 export default function Header() {
+  const isWorkersPage = usePathname().startsWith(WORKERS_PATH);
+  const audienceLinks = [
+    { label: "For Employers", href: "/", isActive: !isWorkersPage },
+    { label: "For Workers", href: WORKERS_PATH, isActive: isWorkersPage },
+  ];
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openMobileAccordion, setOpenMobileAccordion] = useState<string | null>(null);
 
@@ -145,30 +158,61 @@ export default function Header() {
 
   return (
     <header
-      className="
-        sticky
-        top-0
-        z-50
-        h-24
-        w-full
-        bg-white
-        shadow-[0px_4px_8px_0px_rgba(196,196,196,0.08)]
-        transition-all
-        dark:bg-slate-950
-      "
+      className={`${inter.className} sticky top-0 z-50 w-full bg-white shadow-[0px_4px_8px_0px_rgba(196,196,196,0.08)] lg:-top-[42px] dark:bg-slate-950`}
     >
-      <div
-        className="
-          mx-auto
-          flex
-          h-full
-          w-full
-          max-w-[1440px]
-          items-center
-          justify-between
-          px-8
-        "
-      >
+      {/* UTILITY BAR (scrolls away on desktop; its links live in the mobile menu below lg) */}
+
+      <div className="hidden h-[42px] border-b border-[#dbe6eb] bg-[#eaf3f6] text-[13px] font-medium text-[#114866] lg:block dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+        <div className="mx-auto flex h-full w-full max-w-[1299px] items-center justify-between px-8">
+          <nav aria-label="Audience" className="flex h-full items-center">
+            {audienceLinks.map(({ label, href, isActive }, index) => (
+              <div key={label} className="flex h-full items-center">
+                {index > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="mx-[19px] h-3.5 w-px bg-[#a9b8c0] dark:bg-slate-600"
+                  />
+                )}
+                <Link
+                  href={href}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`relative flex h-full items-center hover:underline ${
+                    isActive ? "font-semibold dark:text-white" : ""
+                  }`}
+                >
+                  {label}
+                  {isActive && (
+                    <span className="absolute inset-x-0 -bottom-px h-[3px] bg-[#14774e] dark:bg-emerald-400" />
+                  )}
+                </Link>
+              </div>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-6">
+            <Link href="/help-center" className="hover:underline">
+              Help Center
+            </Link>
+            <Link href="/download-zoiko-time" className="hover:underline">
+              Download
+            </Link>
+            <span className="flex items-center gap-2">
+              <Globe aria-hidden="true" className="size-4" />
+              English (US)
+            </span>
+            <a href={LOGIN_URL} className="hover:underline">
+              Log In
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* MAIN BAR
+          The transform makes this bar the containing block for the fixed
+          mega menus, so their top-full always sits on its bottom edge. */}
+
+      <div className="mx-auto flex h-[86px] w-full transform-[translateZ(0)] items-center">
+      <div className="mx-auto flex w-full max-w-[1299px] items-center justify-between px-6 lg:px-8">
         {/* LOGO */}
 
         <Link
@@ -177,18 +221,18 @@ export default function Header() {
           onClick={closeAllMegaMenus}
         >
           <Image
-            src="/images/Frame 16.png"
+            src="/images/zoikotime-logo.webp"
             alt="ZoikoTime"
-            width={180}
-            height={40}
-            className="h-auto w-[180px]"
-            priority
+            width={720}
+            height={113}
+            className="h-auto w-[180px] xl:w-[225px]"
+            preload
           />
         </Link>
 
         {/* DESKTOP NAVIGATION */}
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-4 lg:flex xl:gap-[26px]">
           {/* PRODUCT */}
 
           <div
@@ -222,7 +266,7 @@ export default function Header() {
                     -bottom-[7px]
                     left-0
                     h-[2px]
-                    rounded-full
+                    rounded-lg
                     bg-sky-900
                     transition-all
                     duration-200
@@ -303,7 +347,7 @@ export default function Header() {
                     -bottom-[7px]
                     left-0
                     h-[2px]
-                    rounded-full
+                    rounded-lg
                     bg-sky-900
                     transition-all
                     duration-200
@@ -385,7 +429,7 @@ export default function Header() {
                     -bottom-[7px]
                     left-0
                     h-[2px]
-                    rounded-full
+                    rounded-lg
                     bg-sky-900
                     transition-all
                     duration-200
@@ -467,7 +511,7 @@ export default function Header() {
                     -bottom-[7px]
                     left-0
                     h-[2px]
-                    rounded-full
+                    rounded-lg
                     bg-sky-900
                     transition-all
                     duration-200
@@ -480,30 +524,6 @@ export default function Header() {
                   `}
                 />
               </Link>
-
-              <button
-                type="button"
-                className={`
-                  flex
-                  items-center
-                  justify-center
-                  transition-colors
-                  focus:outline-none
-                  ${
-                    isEnterpriseMenuOpen
-                      ? "text-sky-900 dark:text-sky-400"
-                      : "text-neutral-800 dark:text-slate-100"
-                  }
-                `}
-                aria-label="Enterprise menu"
-                aria-expanded={isEnterpriseMenuOpen}
-              >
-                <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-200 ${
-                    isEnterpriseMenuOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
             </div>
 
             {/* Invisible hover bridge */}
@@ -544,7 +564,7 @@ export default function Header() {
                 left-0
                 h-[2px]
                 w-0
-                rounded-full
+                rounded-lg
                 bg-sky-900
                 transition-all
                 duration-200
@@ -588,7 +608,7 @@ export default function Header() {
                     -bottom-[7px]
                     left-0
                     h-[2px]
-                    rounded-full
+                    rounded-lg
                     bg-sky-900
                     transition-all
                     duration-200
@@ -637,62 +657,15 @@ export default function Header() {
           </div>
         </nav>
 
-        {/* DESKTOP ACTION BUTTONS */}
+        {/* DESKTOP ACTION BUTTON */}
 
-        <div className="hidden items-center gap-4 md:flex">
-          <a
-            href="https://getzoikotime.com/start"
-            className="
-              flex
-              h-11
-              items-center
-              justify-center
-              rounded-full
-              border
-              border-neutral-200/50
-              bg-neutral-50
-              px-6
-              py-3
-              text-base
-              font-semibold
-              leading-6
-              text-neutral-800
-              shadow-[0px_0px_0px_0.5px_rgba(155,155,155,0.10)]
-              transition-all
-              hover:bg-neutral-100
-              dark:border-slate-700
-              dark:bg-slate-900
-              dark:text-slate-100
-              dark:hover:bg-slate-800
-            "
-          >
-            Log In
-          </a>
-
-          <Link
-            href="/request-a-demo"
-            className="
-              flex
-              h-11
-              items-center
-              justify-center
-              rounded-full
-              bg-sky-900
-              px-6
-              py-3
-              text-base
-              font-semibold
-              leading-6
-              text-white
-              shadow-md
-              transition-all
-              hover:bg-sky-950
-            "
-            onClick={closeAllMegaMenus}
-          >
-            Request a demo
-          </Link>
-        </div>
+        <Link
+          href="/request-a-demo"
+          className="hidden h-[43px] items-center justify-center whitespace-nowrap rounded-lg bg-[#013354] px-[18px] text-base font-semibold tracking-tight text-white transition-colors hover:bg-[#02203c] lg:flex dark:bg-sky-800 dark:hover:bg-sky-700"
+          onClick={closeAllMegaMenus}
+        >
+          Request a Demo
+        </Link>
 
         {/* MOBILE MENU BUTTON */}
 
@@ -703,7 +676,7 @@ export default function Header() {
             p-2
             text-neutral-800
             focus:outline-none
-            md:hidden
+            lg:hidden
             dark:text-slate-100
           "
           aria-label="Toggle mobile menu"
@@ -741,6 +714,8 @@ export default function Header() {
         </button>
       </div>
 
+      </div>
+
       {/* MOBILE MENU */}
 
       {isMobileMenuOpen && (
@@ -748,7 +723,7 @@ export default function Header() {
           className="
             fixed
             inset-x-0
-            top-[96px]
+            top-[86px]
             bottom-0
             z-50
             flex
@@ -759,7 +734,7 @@ export default function Header() {
             px-6
             py-6
             shadow-xl
-            md:hidden
+            lg:hidden
             dark:bg-slate-950
           "
         >
@@ -1261,6 +1236,30 @@ export default function Header() {
             </div>
           </nav>
 
+          {/* MOBILE UTILITY LINKS */}
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 text-sm font-medium text-[#114866] dark:text-slate-300">
+            {audienceLinks.map(({ label, href, isActive }) => (
+              <Link
+                key={label}
+                href={href}
+                onClick={closeMobileMenu}
+                className={isActive ? "font-semibold underline underline-offset-4" : ""}
+              >
+                {label}
+              </Link>
+            ))}
+            <Link href="/help-center" onClick={closeMobileMenu}>
+              Help Center
+            </Link>
+            <Link href="/download-zoiko-time" onClick={closeMobileMenu}>
+              Download
+            </Link>
+            <span className="flex items-center gap-2">
+              <Globe aria-hidden="true" className="size-4" />
+              English (US)
+            </span>
+          </div>
+
           {/* MOBILE BUTTONS */}
           <div
             className="
@@ -1275,7 +1274,7 @@ export default function Header() {
             "
           >
             <a
-              href="https://getzoikotime.com/start"
+              href={LOGIN_URL}
               onClick={() => setIsMobileMenuOpen(false)}
               className="
                 flex
@@ -1283,7 +1282,7 @@ export default function Header() {
                 w-full
                 items-center
                 justify-center
-                rounded-full
+                rounded-lg
                 border
                 border-neutral-200
                 bg-neutral-50
@@ -1310,8 +1309,8 @@ export default function Header() {
                 w-full
                 items-center
                 justify-center
-                rounded-full
-                bg-sky-900
+                rounded-lg
+                bg-[#013354]
                 px-6
                 text-base
                 font-semibold
@@ -1321,7 +1320,7 @@ export default function Header() {
                 hover:bg-sky-950
               "
             >
-              Request a demo
+              Request a Demo
             </Link>
           </div>
         </div>

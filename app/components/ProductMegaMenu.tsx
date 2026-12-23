@@ -139,7 +139,7 @@ export default function ProductMegaMenu({
       className={`
         fixed
         left-1/2
-        top-[95px]
+        top-full
         z-[100]
         w-[calc(100vw-48px)]
         max-w-[1232px]
