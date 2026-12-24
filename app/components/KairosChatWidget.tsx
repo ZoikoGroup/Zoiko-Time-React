@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type Msg = {
   id: string;
@@ -8,6 +8,7 @@ type Msg = {
   text: string;
   suggestions?: string[];
   aiGenerated?: boolean;
+  link?: { label: string; href: string };
   timestamp?: string;
 };
 
@@ -16,6 +17,7 @@ const API_URL = API_BASE + "/api/v1/kairos/public/chat";
 const CONTEXT_URL = API_BASE + "/api/v1/kairos/chat/context";
 const STORAGE_KEY = "kairos_public_session_id";
 const MAX_MESSAGE_CHARS = 2000;
+const SEMA_LINK = { label: "Visit the Zoiko Sema website", href: "https://zoikosema.com/" };
 
 const DEFAULT_WELCOME_MENU = [
   "1️⃣ Clock-in / Clock-out help",
@@ -88,18 +90,77 @@ function timeLabel(ts?: string) {
   return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 }
 
-function renderText(text: string) {
-  return text.split("\n\n").map((para, pi) => (
-    <span key={pi}>
-      {para.split("\n").map((line, li) => (
-        <span key={li}>
-          {line}
-          {li < para.split("\n").length - 1 && <br />}
-        </span>
-      ))}
-      {pi < text.split("\n\n").length - 1 && <span style={{ display: "block", height: 8 }} />}
-    </span>
-  ));
+// Inline formats used in Kairos replies: [label](url), **bold**, URL, email, phone.
+const INLINE_PATTERN =
+  /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*|(https?:\/\/[^\s<>)\]]+)|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)|(\+?\d[\d\s().-]{8,}\d)/g;
+// Built from a string because \p{...} literals need a newer TypeScript target.
+const ICON_LINE = new RegExp("^(\\p{Extended_Pictographic}[\\p{Emoji_Modifier}\\u200D\\uFE0F\\p{Extended_Pictographic}]*)\\s+(.+)$", "u");
+
+function isPhone(token: string) {
+  const digits = token.replace(/\D/g, "").length;
+  return digits >= 10 && digits <= 15 && !/^\d{4}-\d{2}-\d{2}/.test(token);
+}
+
+function renderInline(text: string, linkColor: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  const linkStyle = { color: linkColor, fontWeight: 600, textDecoration: "underline", overflowWrap: "anywhere" } as const;
+  let last = 0;
+  for (const m of text.matchAll(INLINE_PATTERN)) {
+    const start = m.index ?? 0;
+    let token = m[0];
+    let node: ReactNode = null;
+    if (m[1]) {
+      node = <a key={start} href={m[2]} target="_blank" rel="noopener noreferrer" style={linkStyle}>{m[1]}</a>;
+    } else if (m[3]) {
+      node = <strong key={start} style={{ fontWeight: 700 }}>{renderInline(m[3], linkColor)}</strong>;
+    } else if (m[4]) {
+      token = token.replace(/[.,;:!?*'"]+$/, "");
+      node = <a key={start} href={token} target="_blank" rel="noopener noreferrer" style={linkStyle}>{token}</a>;
+    } else if (m[5]) {
+      node = <a key={start} href={`mailto:${token}`} style={linkStyle}>{token}</a>;
+    } else if (isPhone(token)) {
+      node = <a key={start} href={`tel:${token.replace(/[^\d+]/g, "")}`} style={{ ...linkStyle, whiteSpace: "nowrap" }}>{token}</a>;
+    }
+    if (!node) continue;
+    if (start > last) out.push(text.slice(last, start));
+    out.push(node);
+    last = start + token.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+// Bold a short leading label such as "Email:" or "Call us:".
+function renderLabelled(text: string, linkColor: string): ReactNode {
+  const m = /^([^:*\n]{2,32}:)(\s.*)?$/.exec(text);
+  if (!m) return renderInline(text, linkColor);
+  return <><strong style={{ fontWeight: 700 }}>{m[1]}</strong>{m[2] && renderInline(m[2], linkColor)}</>;
+}
+
+function renderText(text: string, linkColor: string) {
+  const lines = text.trim().split("\n").map((l) => l.trim());
+  return lines.map((line, i) => {
+    if (!line) return <div key={i} style={{ height: 10 }} />;
+    const heading = /^#{1,4}\s+(.+)$/.exec(line);
+    // A short first line on its own is the title of the reply.
+    const isTitle = !!heading || (i === 0 && lines.length > 1 && !lines[1] && line.length <= 60 && !/[.?!:,]$/.test(line));
+    const content = heading ? heading[1] : line;
+    const bullet = /^[-•*]\s+(.+)$/.exec(content);
+    const numbered = /^(\d{1,2}[.)])\s+(.+)$/.exec(content);
+    const icon = ICON_LINE.exec(content);
+    const [marker, body] = bullet ? ["•", bullet[1]] : numbered ? [numbered[1], numbered[2]] : icon ? [icon[1], icon[2]] : [null, content];
+    const titleStyle = isTitle ? { fontWeight: 700, fontSize: 15 } : undefined;
+    if (!marker) {
+      return <div key={i} style={titleStyle}>{/:$/.test(body) ? renderLabelled(body, linkColor) : renderInline(body, linkColor)}</div>;
+    }
+    // The marker has its own column, so wrapped text lines up under the text.
+    return (
+      <div key={i} style={{ display: "flex", gap: 8, paddingLeft: bullet ? 6 : 0, ...titleStyle }}>
+        <span style={{ flex: "0 0 auto" }}>{marker}</span>
+        <span style={{ minWidth: 0 }}>{renderLabelled(body, linkColor)}</span>
+      </div>
+    );
+  });
 }
 
 export default function KairosChatWidget() {
@@ -185,8 +246,10 @@ export default function KairosChatWidget() {
       }
       const answer = data?.message?.answer || "Sorry, I couldn't answer that right now.";
       const suggestions = Array.isArray(data?.message?.suggestions) ? data.message.suggestions : [];
+      // Replies about Zoiko Sema also offer its website.
+      const aboutSema = /\bsema\b/i.test(text) || String(data?.message?.intent || "").startsWith("zoiko_sema");
       msgSeq.current += 1;
-      setMessages((m) => [...m, { id: data?.message?.id || `a-${msgSeq.current}`, role: "assistant", text: answer, suggestions, aiGenerated: !!data?.message?.aiGenerated, timestamp: new Date().toISOString() }]);
+      setMessages((m) => [...m, { id: data?.message?.id || `a-${msgSeq.current}`, role: "assistant", text: answer, suggestions, aiGenerated: !!data?.message?.aiGenerated, link: aboutSema ? SEMA_LINK : undefined, timestamp: new Date().toISOString() }]);
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       const message = err instanceof Error ? err.message : "Kairos is temporarily unavailable. Please try again.";
@@ -288,8 +351,13 @@ export default function KairosChatWidget() {
                     )}
                     <div style={isUser
                       ? { borderRadius:"16px 16px 4px 16px", padding:"10px 16px", color:"#fff", fontWeight:600, fontSize:14, lineHeight:1.6, boxShadow:"0 4px 14px rgba(17,73,106,0.28)", background:"linear-gradient(135deg,#11496A 0%,#2F8F5C 60%,#44B97B 100%)", whiteSpace:"pre-wrap" }
-                      : { borderRadius:"16px 16px 16px 4px", padding:"12px 16px", color:shell.text, fontSize:14, lineHeight:1.7, background:isDark?"#0F172A":shell.soft, border:`1px solid ${shell.border}`, boxShadow:isDark?"0 2px 10px rgba(0,0,0,0.25)":"0 2px 10px rgba(17,73,106,0.06)", whiteSpace:"pre-wrap" }}>
-                      {renderText(m.text)}
+                      : { borderRadius:"16px 16px 16px 4px", padding:"12px 16px", color:shell.text, fontSize:14, lineHeight:1.6, overflowWrap:"anywhere", background:isDark?"#0F172A":shell.soft, border:`1px solid ${shell.border}`, boxShadow:isDark?"0 2px 10px rgba(0,0,0,0.25)":"0 2px 10px rgba(17,73,106,0.06)" }}>
+                      {isUser ? m.text : renderText(m.text, isDark ? "#5FCC93" : "#1F7A4B")}
+                      {m.link && (
+                        <a href={m.link.href} target="_blank" rel="noopener noreferrer" style={{ display:"inline-flex", alignItems:"center", gap:6, marginTop:12, borderRadius:10, padding:"8px 14px", background:"#11496A", color:"#fff", fontSize:13, fontWeight:700, textDecoration:"none" }}>
+                          {m.link.label} <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
                     </div>
                     {isUser && t && <span style={{ padding:"0 4px", fontSize:10, color:isDark?"#6B7A8A":"#98A2B3" }}>{t}</span>}
                     {!isUser && !loading && isLastAssistant && m.suggestions && m.suggestions.length > 0 && (
