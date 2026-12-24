@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useKairosVoice } from "./useKairosVoice";
 
 type Msg = {
   id: string;
@@ -176,6 +177,39 @@ export default function KairosChatWidget() {
   const abortRef = useRef<AbortController | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const msgSeq = useRef(0);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const voice = useKairosVoice();
+  const { stopAll } = voice;
+  const [voiceError, setVoiceError] = useState("");
+
+  // True while waiting for the answer to a spoken question, which is read aloud.
+  const readReplyRef = useRef(false);
+
+  const stopVoice = useCallback(() => {
+    readReplyRef.current = false;
+    stopAll();
+  }, [stopAll]);
+  // Closing the chat stops the microphone and any reading aloud.
+  useEffect(() => (isOpen ? stopVoice : undefined), [isOpen, stopVoice]);
+  // Fit the box to its text: it grows with typing or speech and shrinks once sent.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 130)}px`;
+  }, [input, isOpen]);
+
+  function handleMic() {
+    const typed = input.trim();
+    const withTyped = (words: string) => [typed, words].filter(Boolean).join(" ").slice(0, MAX_MESSAGE_CHARS);
+    setVoiceError("");
+    readReplyRef.current = false;
+    voice.toggleListening(
+      (words) => setInput(withTyped(words)),
+      setVoiceError,
+      (words) => void send(withTyped(words), true),
+    );
+  }
 
   useEffect(() => { sessionIdRef.current = getSessionId(); }, []);
 
@@ -208,6 +242,7 @@ export default function KairosChatWidget() {
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, loading, isOpen]);
 
   function resetChat() {
+    stopVoice();
     abortRef.current?.abort();
     setLoading(false);
     setInput("");
@@ -218,9 +253,12 @@ export default function KairosChatWidget() {
     setMenuOpen(false);
   }
 
-  async function send(override?: string) {
+  async function send(override?: string, spoken = false) {
     const text = (override ?? input).trim();
     if (!text || loading) return;
+    stopAll();
+    readReplyRef.current = spoken;
+    setVoiceError("");
     msgSeq.current += 1;
     const userMsg: Msg = { id: `user-${msgSeq.current}`, role: "user", text, timestamp: new Date().toISOString() };
     setMessages((m) => [...m, userMsg]);
@@ -249,7 +287,9 @@ export default function KairosChatWidget() {
       // Replies about Zoiko Sema also offer its website.
       const aboutSema = /\bsema\b/i.test(text) || String(data?.message?.intent || "").startsWith("zoiko_sema");
       msgSeq.current += 1;
-      setMessages((m) => [...m, { id: data?.message?.id || `a-${msgSeq.current}`, role: "assistant", text: answer, suggestions, aiGenerated: !!data?.message?.aiGenerated, link: aboutSema ? SEMA_LINK : undefined, timestamp: new Date().toISOString() }]);
+      const replyId = data?.message?.id || `a-${msgSeq.current}`;
+      setMessages((m) => [...m, { id: replyId, role: "assistant", text: answer, suggestions, aiGenerated: !!data?.message?.aiGenerated, link: aboutSema ? SEMA_LINK : undefined, timestamp: new Date().toISOString() }]);
+      if (voice.canSpeak && readReplyRef.current) voice.speak(replyId, answer);
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       const message = err instanceof Error ? err.message : "Kairos is temporarily unavailable. Please try again.";
@@ -290,6 +330,16 @@ export default function KairosChatWidget() {
         .zt-scroll::-webkit-scrollbar-thumb { border-radius:999px; background: rgba(17,73,106,0.22); }
         .zt-icon-btn { transition: all .2s ease; }
         .zt-icon-btn:hover { transform: translateY(-1px); }
+        /* Mic: a soft circle on hover, brand blue with a gentle pulse while listening */
+        @keyframes ztMicPulse { 0% { box-shadow: 0 0 0 0 rgba(47,143,196,0.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(47,143,196,0); } }
+        .zt-mic-btn { border-radius: 999px; background: transparent; color: #11496A; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+        .zt-mic-btn.zt-mic-dark { color: #A6C7DC; }
+        .zt-mic-btn:not(:disabled):hover, .zt-mic-btn:focus-visible { background: #DCE8F0; }
+        .zt-mic-btn.zt-mic-dark:not(:disabled):hover, .zt-mic-btn.zt-mic-dark:focus-visible { background: rgba(255,255,255,0.14); color: #FFFFFF; }
+        .zt-mic-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .zt-mic-btn[aria-pressed="true"], .zt-mic-btn.zt-mic-dark[aria-pressed="true"] { background: #1F7AAD; color: #FFFFFF; animation: ztMicPulse 1.6s ease-out infinite; }
+        .zt-mic-btn[aria-pressed="true"]:not(:disabled):hover, .zt-mic-btn.zt-mic-dark[aria-pressed="true"]:not(:disabled):hover { background: #1A6A97; }
+        @media (prefers-reduced-motion: reduce) { .zt-mic-btn[aria-pressed="true"] { animation: none; box-shadow: 0 0 0 3px rgba(47,143,196,0.4); } }
         @media (prefers-reduced-motion: reduce) { .zt-fab, .zt-kairos-title, .zt-chat-panel { animation: none !important; } }
       `}</style>
       {isOpen && <div className="zt-backdrop" onClick={() => { setMenuOpen(false); setIsOpen(false); }} style={{ position:"fixed", inset:0, background:"rgba(15,23,42,0.42)", backdropFilter:"blur(2px)", WebkitBackdropFilter:"blur(2px)", zIndex:8999 }} />}
@@ -323,7 +373,7 @@ export default function KairosChatWidget() {
               {menuOpen && (
                 <div style={{ position:"absolute", right:0, top:42, width:180, borderRadius:12, border:`1px solid ${shell.border}`, background:isDark?"#1A1F2E":"#fff", boxShadow:"0 12px 28px rgba(15,23,42,0.18)", overflow:"hidden", zIndex:20 }}>
                   <button type="button" onClick={resetChat} style={{ width:"100%", textAlign:"left", padding:"10px 14px", background:"transparent", border:"none", color:shell.text, fontSize:13, cursor:"pointer" }}>New conversation</button>
-                  <button type="button" onClick={() => { setMessages([newWelcome(welcomeMenu)]); setMenuOpen(false); }} style={{ width:"100%", textAlign:"left", padding:"10px 14px", background:"transparent", border:"none", color:shell.text, fontSize:13, cursor:"pointer", borderTop:`1px solid ${shell.border}` }}>Clear chat</button>
+                  <button type="button" onClick={() => { stopVoice(); setMessages([newWelcome(welcomeMenu)]); setMenuOpen(false); }} style={{ width:"100%", textAlign:"left", padding:"10px 14px", background:"transparent", border:"none", color:shell.text, fontSize:13, cursor:"pointer", borderTop:`1px solid ${shell.border}` }}>Clear chat</button>
                 </div>
               )}
             </div>
@@ -359,6 +409,14 @@ export default function KairosChatWidget() {
                         </a>
                       )}
                     </div>
+                    {!isUser && voice.canSpeak && (
+                      <button type="button" onClick={() => voice.toggleSpeaking(m.id, m.text)} aria-label={voice.speakingId === m.id ? "Stop reading aloud" : "Read this answer aloud"} style={{ display:"inline-flex", alignItems:"center", gap:5, padding:voice.speakingId === m.id ? "4px 10px" : 4, border:"none", borderRadius:999, background:voice.speakingId === m.id ? "#1F7AAD" : "transparent", color:voice.speakingId === m.id ? "#fff" : isDark?"#A6C7DC":"#11496A", fontSize:11, fontWeight:600, cursor:"pointer" }}>
+                        {voice.speakingId === m.id
+                          ? <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+                          : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>}
+                        {voice.speakingId === m.id ? "Stop" : "Listen"}
+                      </button>
+                    )}
                     {isUser && t && <span style={{ padding:"0 4px", fontSize:10, color:isDark?"#6B7A8A":"#98A2B3" }}>{t}</span>}
                     {!isUser && !loading && isLastAssistant && m.suggestions && m.suggestions.length > 0 && (
                       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, width:"100%", marginTop:4 }}>
@@ -387,16 +445,22 @@ export default function KairosChatWidget() {
           <div style={{ borderTop:`1px solid ${shell.border}`, padding:"10px 12px 8px", background:isDark?"#1A1F2E":"#fff" }}>
             <div className="zt-composer-shell" style={{ display:"flex", alignItems:"flex-end", gap:8, borderRadius:16, border:`1px solid ${shell.border}`, background:isDark?"#0F172A":"#F8FAFC", padding:"8px 12px" }}>
               <textarea
+                ref={inputRef}
                 value={input}
-                onChange={(e) => { setInput(e.target.value); e.target.style.height = "auto"; e.target.style.height = `${Math.min(e.target.scrollHeight, 130)}px`; }}
+                onChange={(e) => { voice.cancelListening(); setInput(e.target.value); }}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
-                placeholder="Ask Kairos anything about ZoikoTime..."
+                placeholder={voice.listening ? (voice.micReady ? "Speak now..." : "One moment...") : "Ask Kairos anything..."}
                 aria-label="Message Kairos"
                 maxLength={MAX_MESSAGE_CHARS}
                 rows={1}
                 disabled={loading}
-                style={{ flex:1, resize:"none", border:"none", outline:"none", background:"transparent", fontSize:14, lineHeight:1.6, color:shell.text, minHeight:20, maxHeight:130, padding:"6px 0" }}
+                style={{ flex:1, resize:"none", border:"none", outline:"none", background:"transparent", fontSize:14, lineHeight:1.6, color:shell.text, minHeight:20, maxHeight:130, padding:"6px 0", scrollbarWidth:"none" }}
               />
+              {voice.canListen && (
+                <button type="button" onClick={handleMic} disabled={loading} aria-pressed={voice.listening} aria-label={voice.listening ? "Stop listening" : "Speak your question"} title={voice.listening ? "Stop listening" : "Speak your question"} className={`zt-mic-btn${isDark ? " zt-mic-dark" : ""}`} style={{ width:36, height:36, border:"none", display:"flex", alignItems:"center", justifyContent:"center", flex:"0 0 auto" }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
+                </button>
+              )}
               {loading ? (
                 <button type="button" onClick={() => { abortRef.current?.abort(); setLoading(false); }} aria-label="Stop" className="zt-send-btn" style={{ width:36, height:36, borderRadius:12, border:"none", display:"flex", alignItems:"center", justifyContent:"center", flex:"0 0 auto", cursor:"pointer" }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
@@ -407,6 +471,11 @@ export default function KairosChatWidget() {
                 </button>
               )}
             </div>
+            {(voice.listening || voiceError) && (
+              <p role="status" style={{ margin:"6px 4px 0", fontSize:11, lineHeight:1.4, color:shell.muted }}>
+                {voice.listening ? `${voice.askingMic ? "Choose Allow in the browser's pop-up so Kairos can hear you." : voice.micReady ? "Listening… I'll send your question when you stop speaking." : "Starting the microphone…"} Your browser may use its own speech service to turn your voice into text and read answers aloud.` : voiceError}
+              </p>
+            )}
             <div style={{ marginTop:8, display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"center", gap:"2px 6px", fontSize:10, lineHeight:1.4, color:shell.muted, textAlign:"center" }}>
               <span style={{ width:6, height:6, borderRadius:999, background:"#44B97B", display:"inline-block" }} />
               <span>Kairos is an AI assistant. Answers may be incomplete. Don&apos;t share passwords or personal details.</span>
