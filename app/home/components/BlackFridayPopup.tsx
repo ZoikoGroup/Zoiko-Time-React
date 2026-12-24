@@ -39,9 +39,12 @@ export default function BlackFridayPopup() {
     window.setTimeout(() => setMounted(false), CLOSE_DURATION);
   }, []);
 
+  // Don't show once the offer is over.
+  const isOpen = mounted && remaining !== null;
+
   // Esc to close, lock page scroll, focus the CTA while open.
   useEffect(() => {
-    if (!mounted) return;
+    if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -51,10 +54,9 @@ export default function BlackFridayPopup() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [mounted, close]);
+  }, [isOpen, close]);
 
-  // Don't show once the offer is over.
-  if (!mounted || remaining === null) return null;
+  if (!isOpen) return null;
 
   const units: [string, number | undefined][] = [
     ["Days", remaining?.days],
