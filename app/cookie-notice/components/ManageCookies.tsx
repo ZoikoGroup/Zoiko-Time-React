@@ -30,7 +30,7 @@ const cookieOptions = [
 
 export default function ManageCookies() {
   return (
-    <section className="py-12">
+    <section id="manage-cookies" className="scroll-mt-24 py-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Title */}
         <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
