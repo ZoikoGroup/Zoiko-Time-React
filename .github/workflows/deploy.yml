@@ -1,8 +1,9 @@
 name: Deploy to GCP VM
 
+# The live site is deployed by Jenkins (see Jenkinsfile) on every push to main.
+# This older rsync deploy is manual-only: its SSH connection to DEPLOY_HOST times out.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   deploy:
