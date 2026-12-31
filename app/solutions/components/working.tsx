@@ -23,7 +23,7 @@ const workingEnvironments = [
 
 export default function Working() {
   return (
-    <section className="w-full bg-white py-16 dark:bg-slate-950 sm:py-20 lg:py-24">
+    <section id="by-environment" className="scroll-mt-24 w-full bg-white py-16 dark:bg-slate-950 sm:py-20 lg:py-24">
       <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">
         <div className="flex flex-col gap-8 lg:flex-row">
 

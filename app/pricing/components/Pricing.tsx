@@ -5,7 +5,7 @@ export default function PricingSection() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
 
   return (
-    <section className="w-full min-h-screen bg-gray-50 dark:bg-gray-900 text-slate-900 dark:text-white px-4 py-12 transition-colors duration-200">
+    <section id="plans" className="scroll-mt-24 w-full min-h-screen bg-gray-50 dark:bg-gray-900 text-slate-900 dark:text-white px-4 py-12 transition-colors duration-200">
       <div className="max-w-6xl mx-auto flex flex-col items-center gap-10">
         
         {/* Billing Toggle Bar */}
@@ -43,7 +43,7 @@ export default function PricingSection() {
         <div className="w-full max-w-7xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch pt-4">
           
           {/* Card 1: Verified */}
-          <div className="relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-gray-700">
+          <div id="verified" className="scroll-mt-24 relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-gray-700">
             <div>
               <div className="text-center text-blue-600 dark:text-blue-400 text-sm font-extrabold uppercase tracking-wide">
                 Verified
@@ -107,7 +107,7 @@ export default function PricingSection() {
           </div>
 
           {/* Card 2: Governed (RECOMMENDED) */}
-          <div className="relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border-2 border-teal-600 dark:border-teal-500">
+          <div id="governed" className="scroll-mt-24 relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border-2 border-teal-600 dark:border-teal-500">
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-teal-600 text-white text-[10px] font-extrabold uppercase tracking-wide rounded-full">
               RECOMMENDED
             </div>
@@ -190,7 +190,7 @@ export default function PricingSection() {
           </div>
 
           {/* Card 3: Sovereign */}
-          <div className="relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-gray-700">
+          <div id="sovereign" className="scroll-mt-24 relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-gray-700">
             <div>
               <div className="text-center text-indigo-500 dark:text-indigo-400 text-sm font-extrabold uppercase tracking-wide">
                 Sovereign
@@ -269,7 +269,7 @@ export default function PricingSection() {
           </div>
 
           {/* Card 4: Enterprise */}
-          <div className="relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border-2 border-slate-800 dark:border-gray-600">
+          <div id="enterprise" className="scroll-mt-24 relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-md border-2 border-slate-800 dark:border-gray-600">
             <div>
               <div className="text-center text-slate-800 dark:text-gray-200 text-sm font-extrabold uppercase tracking-wide">
                 Enterprise

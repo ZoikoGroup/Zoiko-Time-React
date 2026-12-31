@@ -21,7 +21,7 @@ export default function BuiltSection() {
   const [isAnnual, setIsAnnual] = useState(true);
 
   return (
-    <section className="w-full min-h-screen bg-gradient-to-b from-emerald-50 to-gray-50 dark:from-gray-900 dark:to-gray-950 text-slate-800 dark:text-gray-100 py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
+    <section id="compare-plans" className="scroll-mt-24 w-full min-h-screen bg-gradient-to-b from-emerald-50 to-gray-50 dark:from-gray-900 dark:to-gray-950 text-slate-800 dark:text-gray-100 py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
       <div className="max-w-6xl mx-auto space-y-12">
         
         {/* Header */}
@@ -291,7 +291,7 @@ export default function BuiltSection() {
         </div>
 
         {/* Card 7: Annual Pricing & Table */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 shadow-md border-l-2 border-r-2 border-b-2 border-t-4 border-teal-600 dark:border-teal-500 space-y-6">
+        <div id="annual-pricing" className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 shadow-md border-l-2 border-r-2 border-b-2 border-t-4 border-teal-600 dark:border-teal-500 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h3 className="text-base font-bold text-slate-800 dark:text-white  ">
               <span className="text-teal-700 dark:text-teal-400 font-extrabold mr-1">7.</span>

@@ -147,7 +147,11 @@ export default function ThreeGroups() {
 
         {/* Groups */}
         {groups.map((group) => (
-          <div key={group.heading} className="mt-10">
+          <div
+            key={group.heading}
+            id={group.heading.split(" ")[0].toLowerCase()}
+            className="mt-10 scroll-mt-24"
+          >
 
             <h3 className="text-lg font-bold leading-6 text-sky-950 dark:text-white">
               {group.heading}
