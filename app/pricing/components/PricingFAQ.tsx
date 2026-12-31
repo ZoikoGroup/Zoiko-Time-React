@@ -54,7 +54,7 @@ export default function PricingFAQ() {
   };
 
   return (
-    <section className="w-full bg-gray-50 px-4 py-14 transition-colors duration-300 dark:bg-slate-950 sm:px-6 sm:py-16 lg:px-8">
+    <section id="pricing-faqs" className="scroll-mt-24 w-full bg-gray-50 px-4 py-14 transition-colors duration-300 dark:bg-slate-950 sm:px-6 sm:py-16 lg:px-8">
       <div className="mx-auto w-full max-w-[1180px]">
 
         {/* =========================

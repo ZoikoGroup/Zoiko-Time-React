@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 export default function BuildUpdated() {
   return (
-    <section className="w-full bg-white py-16 dark:bg-slate-950 sm:py-20 lg:py-24">
+    <section id="build-stay-updated" className="scroll-mt-24 w-full bg-white py-16 dark:bg-slate-950 sm:py-20 lg:py-24">
       <div className="mx-auto w-full max-w-[1232px] px-5 sm:px-8 lg:px-0">
         <div className="flex min-h-[444px] flex-col overflow-hidden rounded-2xl bg-green-50 dark:bg-emerald-950/40 lg:flex-row">
 
